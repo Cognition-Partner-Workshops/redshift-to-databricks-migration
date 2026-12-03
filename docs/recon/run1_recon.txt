@@ -1,0 +1,34 @@
+### recon/01_row_counts.sql
+tbl	src_rows	tgt_rows
+core.customers	2000	2000
+core.orders	60767	60767
+core.order_items	151803	151803
+mart.daily_revenue	2920	2920
+mart.customer_ltv	2000	2000
+---
+### recon/02_aggregates.sql
+metric	src_sum	tgt_sum	src_max_ts	tgt_max_ts
+orders.order_total	56022828.05	56022828.05	2026-10-26T23:57:13.000Z	2026-10-26T23:57:13.000Z
+---
+avg_mismatch_rows
+0
+---
+### recon/03_row_diffs.sql
+side	rows_
+daily_revenue src-only	1110
+daily_revenue tgt-only	1110
+customer_ltv src-only	0
+customer_ltv tgt-only	0
+---
+### recon/recon_check.sql
+{
+  "state": "FAILED",
+  "error": {
+    "error_code": "BAD_REQUEST",
+    "message": "\n[PARSE_SYNTAX_ERROR] Syntax error at or near end of input. SQLSTATE: 42601 (line 3, pos 7)\n\n== SQL ==\n-- Scheduled reconciliation check: migrated Databricks marts vs live Redshift\n-- (via Lakehouse Federation). Runs on the SQL warehouse as a Databricks job\n-- task\n-------^^^\n"
+  },
+  "sql_state": "42601"
+}
+### recon/job/recon_check.sql (submitted as one statement)
+recon_result
+RECONCILIATION GREEN: all row counts and aggregates match

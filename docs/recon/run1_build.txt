@@ -1,0 +1,12 @@
+num_affected_rows	num_inserted_rows
+---
+{
+  "state": "FAILED",
+  "error": {
+    "error_code": "BAD_REQUEST",
+    "message": "\n[PARSE_SYNTAX_ERROR] Syntax error at or near end of input. SQLSTATE: 42601 (line 6, pos 79)\n\n== SQL ==\n-- Nightly ETL: rebuild migration_demo.mart.customer_ltv.\n-- Converted from sql/etl/11_build_customer_ltv.sql (Redshift).\n--   DROP + CTAS              -> CREATE OR REPLACE TABLE\n--   DISTKEY / SORTKEY        -> dropped\n--   CHAR(10) padded compare  -> RTRIM(order_status) <> 'CANCELLED'\n--   AVG(DECIMAL(12,2))       -> Redshift returns the input scale and truncates\n-------------------------------------------------------------------------------^^^\n"
+  },
+  "sql_state": "42601"
+}
+num_affected_rows	num_inserted_rows
+---
