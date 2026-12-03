@@ -3,7 +3,8 @@
 --   DROP + CTAS             -> CREATE OR REPLACE TABLE (atomic swap)
 --   DISTSTYLE ALL / SORTKEY -> dropped (no equivalent needed at this size)
 --   TRUNC(ts)               -> CAST(ts AS DATE)
---   DECODE(...)             -> CASE (NULL sales_channel falls to 'RETAIL' in both)
+--   DECODE(...)             -> CASE RTRIM(sales_channel) (Redshift ignores trailing blanks in
+--                              VARCHAR equality, NULL falls to 'RETAIL' in both)
 --   TRUNC(GETDATE())        -> current_date() (warehouse session time zone is UTC)
 --   CHAR(10) padded compare -> RTRIM(order_status) <> 'CANCELLED' (federation keeps the
 --                              CHAR padding, so the literal 'CANCELLED  ' would match nothing)
@@ -15,7 +16,7 @@ CREATE OR REPLACE TABLE migration_demo.mart.daily_revenue AS
 SELECT
     CAST(o.order_ts AS DATE)                            AS order_date,
     c.region,
-    CASE o.sales_channel
+    CASE RTRIM(o.sales_channel)
         WHEN 'web' THEN 'ONLINE'
         WHEN 'app' THEN 'ONLINE'
         ELSE 'RETAIL'
