@@ -1,0 +1,1 @@
+num_affected_rows	num_inserted_rows

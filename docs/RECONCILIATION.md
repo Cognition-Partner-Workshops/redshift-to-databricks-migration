@@ -9,7 +9,32 @@ report queries run natively through the Redshift Data API. Recon queries: `recon
 Source volumes at run time (2026-12-03 ~04:10 UTC): `core.customers` 2,000, `core.orders` 60,767,
 `core.order_items` 151,803; no drift between `redshift_src.core` and `migration_demo.core`.
 
-## Final run (run 2): GREEN
+## Run 3 (after the `sales_channel` change): marts and reports GREEN, `core.orders` drifted
+
+`databricks/etl/10_build_daily_revenue.sql` now groups on `RTRIM(sales_channel)`: Redshift ignores
+trailing blanks in VARCHAR equality, so `DECODE('web ', 'web', ...)` maps to `ONLINE` there, while a
+plain Databricks `CASE` would map it to `RETAIL`. Live values today are `app`, `phone`, `store`, `web`
+with no padding, so mart output is unchanged.
+
+Raw output: [`recon/run3_recon.txt`](recon/run3_recon.txt).
+
+| Check | Result |
+|---|---|
+| Row counts `core.customers` / `core.order_items` / both marts | match |
+| Row count `core.orders` | **Redshift 61,167 vs Databricks 60,767** |
+| `SUM(order_total)` / `MAX(order_ts)` | **56,122,421.79 / 2026-12-03 04:04:53 vs 56,022,828.05 / 2026-10-26 23:57:13** |
+| `customer_ltv.avg_order_value` mismatches | 0 |
+| EXCEPT diffs, both marts, both directions | 0 / 0 / 0 / 0 |
+| `recon/job/recon_check.sql` | **FAILED** (the `core.orders` count and aggregate above) |
+| Reports 20 / 21 / 21 anchored | identical |
+
+The `core.orders` mismatch is source drift, not a conversion defect: 400 new orders (`order_id`
+60,768-61,167, `order_ts` 2026-12-02 04:10 to 2026-12-03 04:04, $99,593.74) were appended to
+Redshift `core.orders` with `loaded_at` 2026-12-03 04:10:54 UTC, right after run 2 completed. The
+Redshift marts have not been rebuilt since, so both mart comparisons still match. Clearing it needs
+`migration_demo.core.orders` resynced from `redshift_src.core.orders` and both sides' marts rebuilt.
+
+## Run 2 (first green run)
 
 | Check | Redshift | Databricks | Result |
 |---|---|---|---|

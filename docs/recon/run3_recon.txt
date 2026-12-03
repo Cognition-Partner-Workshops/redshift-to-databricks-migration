@@ -1,0 +1,39 @@
+### distinct sales_channel (Redshift via federation)
+sales_channel	len	n
+app	3	15411
+phone	5	15325
+store	5	15282
+web	3	15149
+### recon/01_row_counts.sql
+tbl	src_rows	tgt_rows
+core.customers	2000	2000
+core.orders	61167	60767
+core.order_items	151803	151803
+mart.daily_revenue	2920	2920
+mart.customer_ltv	2000	2000
+---
+### recon/02_aggregates.sql
+metric	src_sum	tgt_sum	src_max_ts	tgt_max_ts
+orders.order_total	56122421.79	56022828.05	2026-12-03T04:04:53.000Z	2026-10-26T23:57:13.000Z
+---
+avg_mismatch_rows
+0
+---
+### recon/03_row_diffs.sql
+side	rows_
+daily_revenue src-only	0
+daily_revenue tgt-only	0
+customer_ltv src-only	0
+customer_ltv tgt-only	0
+---
+### recon/job/recon_check.sql
+{
+  "state": "FAILED",
+  "error": {
+    "error_code": "BAD_REQUEST",
+    "message": "[USER_RAISED_EXCEPTION] RECONCILIATION FAILED: ROW COUNT MISMATCH core.orders: redshift=61167 databricks=60767; AGGREGATE MISMATCH orders revenue/max_ts: redshift=56122421.79|2026-12-03 04:04:53 databricks=56022828.05|2026-10-26 23:57:13 SQLSTATE: P0001"
+  },
+  "sql_state": "P0001"
+}
+new_orders	min(order_id)	max(order_id)	min(order_ts)	max(order_ts)	min(loaded_at)	max(loaded_at)	sum(order_total)
+400	60768	61167	2026-12-02T04:10:53.000Z	2026-12-03T04:04:53.000Z	2026-12-03T04:10:54.000Z	2026-12-03T04:10:54.000Z	99593.74
