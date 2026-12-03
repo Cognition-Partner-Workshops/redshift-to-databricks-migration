@@ -19,33 +19,35 @@ Redshift (live, demo-wg)  ──federation──►  redshift_src (Databricks fo
 ```
 
 Three proof points, each with evidence in a PR:
-1. **Backfill parity** — 24 checks vs live Redshift, all required ones match.
+1. **Backfill parity** — counts, sums, exact AVG and min/max timestamps match live Redshift.
 2. **Semantic parity** — converted SQL reproduces Redshift-isms (CHAR padding,
    DECIMAL AVG truncation, DATEDIFF day boundaries); EXCEPT diffs are 0/0.
 3. **Continuous parity** — a Databricks job detects drift and Devin remediates
    with no human, then proves green again.
 
-## Current take: migration-run-14 (staged 2026-10-27)
+## Current take: migration-run-15 (staged 2026-12-03)
 
 | # | Beat | Artifact | URL |
 |---|---|---|---|
-| 1 | Source | Redshift query editor (`SELECT COUNT(*) FROM core.orders` → 60,767) | https://us-east-1.console.aws.amazon.com/sqlworkbench/home?region=us-east-1#/client |
+| 1 | Source | Redshift query editor (`SELECT COUNT(*) FROM core.orders`: 60,767 at backfill, 61,167 after drift) | https://us-east-1.console.aws.amazon.com/sqlworkbench/home?region=us-east-1#/client |
 | 2 | Source | Estate repo, `main` (`sql/` tree) | https://github.com/Cognition-Partner-Workshops/redshift-to-databricks-migration |
-| 3 | Assess + backfill | Session 1 | https://partner-workshops.devinenterprise.com/sessions/28e44e463f8348df8e7e1e47586ce8e2 |
-| 4 | Assess + backfill | PR #53: risk table + 24-row verification table | https://github.com/Cognition-Partner-Workshops/redshift-to-databricks-migration/pull/53 |
+| 3 | Assess + backfill | Session 1 | https://partner-workshops.devinenterprise.com/sessions/7c5b8e08de5442de85539d8f9ab88603 |
+| 4 | Assess + backfill | PR #56: risk table + verification table vs live Redshift | https://github.com/Cognition-Partner-Workshops/redshift-to-databricks-migration/pull/56 |
 | 5 | Target | Catalog Explorer: `migration_demo.core` / `.mart` next to `redshift_src` | https://dbc-8bc9474f-40ae.cloud.databricks.com/explore/data/migration_demo?o=7474651138173478 |
-| 6 | Convert + recon | Session 2 | https://partner-workshops.devinenterprise.com/sessions/a60c9e73ba1e49fbb7240d0f5b0bc655 |
-| 7 | Convert + recon | PR #54: conversion table + recon evidence (all green) | https://github.com/Cognition-Partner-Workshops/redshift-to-databricks-migration/pull/54 |
+| 6 | Convert + recon | Session 2 | https://partner-workshops.devinenterprise.com/sessions/c475b01fd8cc41c5af6df027ef4957cc |
+| 7 | Convert + recon | PR #57: conversion table + recon evidence (run 1 FAIL → fix → green) | https://github.com/Cognition-Partner-Workshops/redshift-to-databricks-migration/pull/57 |
 | 8 | Continuous recon | Recon job `redshift-migration-nightly-recon` | https://dbc-8bc9474f-40ae.cloud.databricks.com/jobs/220238957207364?o=7474651138173478 |
-| 9 | Continuous recon | Automation "Redshift migration recon failure — auto-remediate" | https://partner-workshops.devinenterprise.com/automations |
-| 10 | Auto-fix | Fix session (run-10, webhook-triggered) | https://partner-workshops.devinenterprise.com/sessions/b750fcf722214478be3f554c434627e8 |
-| 11 | Auto-fix | PR #35: incident report, root cause, before/after | https://github.com/Cognition-Partner-Workshops/redshift-to-databricks-migration/pull/35 |
+| 8a | Continuous recon | Red run after 400 drift orders (`ROW COUNT MISMATCH core.orders: redshift=61167 databricks=60767`) | https://dbc-8bc9474f-40ae.cloud.databricks.com/?o=7474651138173478#job/220238957207364/run/614506309217939 |
+| 9 | Continuous recon | Automation "Redshift migration recon failure — auto-remediate" | https://partner-workshops.devinenterprise.com/automations/c7f7cb29571a4d379f46496797f6dc8a |
+| 10 | Auto-fix | Fix session (webhook-triggered by the red run) | https://partner-workshops.devinenterprise.com/sessions/27aabe23c782436d9b54278aae5f32a6 |
+| 11 | Auto-fix | PR #58: incident report, root cause, before/after | https://github.com/Cognition-Partner-Workshops/redshift-to-databricks-migration/pull/58 |
+| 11a | Auto-fix | Green job run Devin re-triggered after the catch-up | https://dbc-8bc9474f-40ae.cloud.databricks.com/?o=7474651138173478#job/220238957207364/run/891149604265353 |
 
-Backup FAIL→PASS story (run-10): Session 2 caught a stale-mart divergence on its
-first recon and fixed it without touching SQL —
-[PR #33](https://github.com/Cognition-Partner-Workshops/redshift-to-databricks-migration/pull/33).
-Run-14 went green on the first recon because Devin found the one-cent AVG issue
-*before* converting; use whichever story fits the audience.
+Backup takes if a link misbehaves: run-14 (assessment
+[PR #53](https://github.com/Cognition-Partner-Workshops/redshift-to-databricks-migration/pull/53),
+conversion [PR #54](https://github.com/Cognition-Partner-Workshops/redshift-to-databricks-migration/pull/54))
+and the run-10 auto-fix
+[PR #35](https://github.com/Cognition-Partner-Workshops/redshift-to-databricks-migration/pull/35).
 
 ## Pre-flight (night before / 30 min before)
 
@@ -55,9 +57,12 @@ Run-14 went green on the first recon because Devin found the one-cent AVG issue
    workspace) and overwrite the **org** secret `DATABRICKS_DEMO_TOKEN`; the
    auto-fix automation reads the org copy, not a personal one.
 3. Recon job schedule is **PAUSED** (so it can't self-heal or spawn sessions early).
-4. Pre-open tabs 1–11 in order. Do not show `demo-ops` or this file on screen.
+4. Pre-open tabs 1–11a in order. Do not show `demo-ops` or this file on screen.
 5. Live Run Now only: run `python scripts/drift_loader.py` (from `demo-ops`)
-   ~10 min before. Without drift, Run Now comes back green and nothing spawns.
+   ~10 min before, with `AWS_DEFAULT_REGION=us-east-1` and the
+   `AWS_DEMO_*` keys exported as `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY`.
+   Without drift, Run Now comes back green and nothing spawns; with drift it
+   spawns a new fix session and audit PR live.
 
 ## Script (~8 min)
 
@@ -65,15 +70,18 @@ Run-14 went green on the first recon because Devin found the one-cent AVG issue
 ETL, a PL/pgSQL proc and BI reports full of Redshift-isms. "The data copy isn't
 what stalls a takeout; proving every query still returns the same answer is."
 
-**1:00 Assess + backfill (tabs 3–5).** Scroll PR #53's risk table: the top risk is
+**1:00 Assess + backfill (tabs 3–5).** Scroll PR #56's risk table: the top risk is
 silent wrong results (`order_status <> 'CANCELLED  '` would add 10,190 cancelled
 orders and 9.4M revenue on Databricks). Then the verification table: counts,
 sums, min/max timestamps, all matching live Redshift. Flash Catalog Explorer.
 
-**2:30 Validation loop, part 1: semantic parity (tabs 6–7).** PR #54's
+**2:30 Validation loop, part 1: semantic parity (tabs 6–7).** PR #57's
 conversion table: each Redshift-ism, its Databricks form, and why a literal
-translation changes results. Then the recon evidence: row counts, aggregates,
-`avg_mismatch_rows = 0`, EXCEPT diffs 0/0/0/0, both reports identical.
+translation changes results. Then the recon evidence: the first run FAILED
+(1,110 `daily_revenue` rows off by 0.0001 in `avg_order_value`: Redshift
+truncates the decimal quotient, Databricks `CAST` rounds). Devin fixed only the
+converted `databricks/etl/10`, re-ran, and everything matched, including both
+reports.
 "Transpilers give you syntax. Reconciliation against the live source is what
 lets you cut over."
 
@@ -92,8 +100,8 @@ leaves PR evidence; Databricks itself triggers Devin when parity breaks.
 
 ## Fallbacks
 
-- Databricks token dead / Run Now fails: skip the click, show run-10's red run
-  and PR #35.
+- Databricks token dead / Run Now fails: skip the click and show the staged red
+  run (tab 8a) and the fix session and PR (tabs 10–11).
 - Redshift down: recreate Serverless workgroup `demo-wg` (db `demo`, admin
   `demoadmin`, password `REDSHIFT_DEMO_ADMIN_PASSWORD`), then
   `python scripts/seed_redshift.py` and `--verify` (~15 min). Same name keeps the
