@@ -1,5 +1,5 @@
 {
-  "version": "map-2026-12-09-v1",
+  "version": "map-2026-12-09-v2",
   "objects": [
     {
       "object": "customer_ltv",
@@ -41,13 +41,19 @@
           "source": "first_order_ts",
           "target": "first_order_ts",
           "source_type": "TIMESTAMP",
-          "target_type": "TIMESTAMP_NTZ"
+          "target_type": "TIMESTAMP_NTZ",
+          "rules": [
+            "datetime_utc_truncate_ms"
+          ]
         },
         {
           "source": "last_order_ts",
           "target": "last_order_ts",
           "source_type": "TIMESTAMP",
-          "target_type": "TIMESTAMP_NTZ"
+          "target_type": "TIMESTAMP_NTZ",
+          "rules": [
+            "datetime_utc_truncate_ms"
+          ]
         },
         {
           "source": "lifetime_orders",

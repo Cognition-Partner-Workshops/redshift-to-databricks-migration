@@ -1,0 +1,304 @@
+{
+  "unit": "slice-0",
+  "mode": "live",
+  "mapping_version": "map-2026-12-09-v2",
+  "tolerance_version": "tol-2026-12-09-v1",
+  "seed": 0,
+  "depth": "full",
+  "params": {},
+  "snapshot": null,
+  "cost": {
+    "source_statements": 21,
+    "source_rows_fetched": 214970,
+    "target_statements": 15,
+    "target_rows_fetched": 214970,
+    "elapsed_s": 322.651
+  },
+  "generated_at": "2026-12-09T14:29:30.786039+00:00",
+  "tiers": [
+    {
+      "tier": 0,
+      "name": "structural_parity",
+      "passed": true,
+      "checks_run": 0,
+      "stats": {
+        "dictionary_unavailable": [
+          "customers: customers: information_schema.table_constraints read failed (ServerOperationError)",
+          "orders: orders: information_schema.table_constraints read failed (ServerOperationError)",
+          "order_items: order_items: information_schema.table_constraints read failed (ServerOperationError)"
+        ],
+        "structural_checks": {
+          "constraints": "unsupported",
+          "triggers": "unsupported",
+          "indexes": "unsupported",
+          "sequences_identity": "unsupported",
+          "grants": "unsupported"
+        },
+        "structural_diff": {},
+        "platform_inherent": [],
+        "dictionary": {
+          "source": "live",
+          "target": "live"
+        },
+        "hole_kinds": [
+          "read"
+        ]
+      },
+      "findings": []
+    },
+    {
+      "tier": 1,
+      "name": "counts_through_mapping",
+      "passed": true,
+      "checks_run": 3,
+      "stats": {
+        "source_counts": {
+          "redshift_src.core.customers": 2000,
+          "redshift_src.core.orders": 61167,
+          "redshift_src.core.order_items": 151803
+        }
+      },
+      "findings": []
+    },
+    {
+      "tier": 2,
+      "name": "per_field_aggregates",
+      "passed": true,
+      "checks_run": 21,
+      "stats": {
+        "deferred_to_tier3": [
+          "customers.customer_code",
+          "customers.region",
+          "orders.order_status",
+          "order_items.sku"
+        ],
+        "minmax_skipped": [
+          "customers.is_active"
+        ]
+      },
+      "findings": []
+    },
+    {
+      "tier": 3,
+      "name": "keyed_diffs",
+      "passed": true,
+      "checks_run": 214970,
+      "stats": {
+        "customers": {
+          "mode": "full_diff",
+          "population": 2000,
+          "null_key_rows": {
+            "source": 0,
+            "target": 0
+          },
+          "duplicate_source_key_count": 0
+        },
+        "orders": {
+          "mode": "full_diff",
+          "population": 61167,
+          "null_key_rows": {
+            "source": 0,
+            "target": 0
+          },
+          "duplicate_source_key_count": 0
+        },
+        "order_items": {
+          "mode": "full_diff",
+          "population": 151803,
+          "null_key_rows": {
+            "source": 0,
+            "target": 0
+          },
+          "duplicate_source_key_count": 0
+        }
+      },
+      "findings": []
+    }
+  ],
+  "warnings": [],
+  "parity": "PASS",
+  "findings": [
+    {
+      "class": "evidence",
+      "code": "dictionary_unavailable",
+      "object": "structural_parity",
+      "detail": "customers: customers: information_schema.table_constraints read failed (ServerOperationError)",
+      "blocking": false
+    },
+    {
+      "class": "evidence",
+      "code": "dictionary_unavailable",
+      "object": "structural_parity",
+      "detail": "orders: orders: information_schema.table_constraints read failed (ServerOperationError)",
+      "blocking": false
+    },
+    {
+      "class": "evidence",
+      "code": "dictionary_unavailable",
+      "object": "structural_parity",
+      "detail": "order_items: order_items: information_schema.table_constraints read failed (ServerOperationError)",
+      "blocking": false
+    },
+    {
+      "class": "evidence",
+      "code": "structural_blind",
+      "object": "structural_parity",
+      "detail": "structural categories not checkable: ['constraints', 'triggers', 'sequences_identity', 'grants']",
+      "blocking": false
+    }
+  ],
+  "routine_parity": null,
+  "routine_writers": [],
+  "routine_dependencies": ".migration/recon/slice-0/inputs/dependencies.json",
+  "grading": {
+    "customers": "full",
+    "orders": "full",
+    "order_items": "full"
+  },
+  "type_map": null,
+  "rerun_proof": {
+    "unit": "slice-0",
+    "sources": [
+      "databricks/slice-0/land_core.sql"
+    ],
+    "fresh": "pass",
+    "evolved": "unsupported",
+    "passed": true,
+    "findings": [],
+    "notes": [],
+    "tables": [
+      "customers",
+      "order_items",
+      "orders"
+    ],
+    "source_digest": "093040c7e6005e094eb90c2b3f08acd09d8cc93b4643a9c1ae3452ae7ef5e04d",
+    "evidence": {
+      "fresh": "databricks/run_sql.py databricks/slice-0/land_core.sql on warehouse 565cd2fd713738c4",
+      "evolved": "databricks/run_sql.py databricks/slice-0/land_core.sql on warehouse 565cd2fd713738c4"
+    },
+    "shape": {
+      "tables": {
+        "customers": [
+          {
+            "name": "customer_id",
+            "type": "int",
+            "nullable": false
+          },
+          {
+            "name": "customer_code",
+            "type": "string",
+            "nullable": false
+          },
+          {
+            "name": "full_name",
+            "type": "string",
+            "nullable": false
+          },
+          {
+            "name": "email",
+            "type": "string",
+            "nullable": true
+          },
+          {
+            "name": "region",
+            "type": "string",
+            "nullable": false
+          },
+          {
+            "name": "signup_date",
+            "type": "date",
+            "nullable": false
+          },
+          {
+            "name": "is_active",
+            "type": "boolean",
+            "nullable": true
+          },
+          {
+            "name": "created_at",
+            "type": "timestamp_ntz",
+            "nullable": true
+          }
+        ],
+        "orders": [
+          {
+            "name": "order_id",
+            "type": "bigint",
+            "nullable": false
+          },
+          {
+            "name": "customer_id",
+            "type": "int",
+            "nullable": false
+          },
+          {
+            "name": "order_ts",
+            "type": "timestamp_ntz",
+            "nullable": false
+          },
+          {
+            "name": "order_status",
+            "type": "string",
+            "nullable": false
+          },
+          {
+            "name": "order_total",
+            "type": "decimal(12,2)",
+            "nullable": false
+          },
+          {
+            "name": "sales_channel",
+            "type": "string",
+            "nullable": true
+          },
+          {
+            "name": "loaded_at",
+            "type": "timestamp_ntz",
+            "nullable": true
+          }
+        ],
+        "order_items": [
+          {
+            "name": "order_item_id",
+            "type": "bigint",
+            "nullable": false
+          },
+          {
+            "name": "order_id",
+            "type": "bigint",
+            "nullable": false
+          },
+          {
+            "name": "sku",
+            "type": "string",
+            "nullable": false
+          },
+          {
+            "name": "quantity",
+            "type": "smallint",
+            "nullable": false
+          },
+          {
+            "name": "unit_price",
+            "type": "decimal(10,2)",
+            "nullable": false
+          },
+          {
+            "name": "discount_pct",
+            "type": "decimal(5,4)",
+            "nullable": true
+          }
+        ]
+      }
+    },
+    "shape_digest": "96452cd726bd443d962aece33b1efeb842e52115813019740a8d128eb1d68534",
+    "unsupported_kind": "nothing_evolved",
+    "unsupported_reason": "evolved pre_shape equals the fresh shape: nothing evolved, so the run proves only what fresh proved"
+  },
+  "rerun_posture": "first_run_baseline",
+  "target_table_kinds": {
+    "customers": "MANAGED",
+    "orders": "MANAGED",
+    "order_items": "MANAGED"
+  }
+}

@@ -1,0 +1,139 @@
+{
+  "unit": "slice-0",
+  "sources": [
+    "databricks/slice-0/land_core.sql"
+  ],
+  "fresh": "pass",
+  "evolved": "unsupported",
+  "passed": true,
+  "findings": [],
+  "notes": [],
+  "tables": [
+    "customers",
+    "order_items",
+    "orders"
+  ],
+  "source_digest": "093040c7e6005e094eb90c2b3f08acd09d8cc93b4643a9c1ae3452ae7ef5e04d",
+  "evidence": {
+    "fresh": "databricks/run_sql.py databricks/slice-0/land_core.sql on warehouse 565cd2fd713738c4",
+    "evolved": "databricks/run_sql.py databricks/slice-0/land_core.sql on warehouse 565cd2fd713738c4"
+  },
+  "shape": {
+    "tables": {
+      "customers": [
+        {
+          "name": "customer_id",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "customer_code",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "full_name",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "email",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "region",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "signup_date",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "nullable": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp_ntz",
+          "nullable": true
+        }
+      ],
+      "orders": [
+        {
+          "name": "order_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "customer_id",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "order_ts",
+          "type": "timestamp_ntz",
+          "nullable": false
+        },
+        {
+          "name": "order_status",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "order_total",
+          "type": "decimal(12,2)",
+          "nullable": false
+        },
+        {
+          "name": "sales_channel",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "loaded_at",
+          "type": "timestamp_ntz",
+          "nullable": true
+        }
+      ],
+      "order_items": [
+        {
+          "name": "order_item_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "order_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "sku",
+          "type": "string",
+          "nullable": false
+        },
+        {
+          "name": "quantity",
+          "type": "smallint",
+          "nullable": false
+        },
+        {
+          "name": "unit_price",
+          "type": "decimal(10,2)",
+          "nullable": false
+        },
+        {
+          "name": "discount_pct",
+          "type": "decimal(5,4)",
+          "nullable": true
+        }
+      ]
+    }
+  },
+  "shape_digest": "96452cd726bd443d962aece33b1efeb842e52115813019740a8d128eb1d68534",
+  "unsupported_kind": "nothing_evolved",
+  "unsupported_reason": "evolved pre_shape equals the fresh shape: nothing evolved, so the run proves only what fresh proved"
+}

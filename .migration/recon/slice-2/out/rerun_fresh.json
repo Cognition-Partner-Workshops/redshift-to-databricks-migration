@@ -1,0 +1,58 @@
+{
+  "run": "fresh",
+  "status": "pass",
+  "evidence": "databricks/run_sql.py databricks/slice-2/build_customer_ltv.sql on warehouse 565cd2fd713738c4",
+  "shape": {
+    "target_kind": "databricks",
+    "read_at": "2026-12-09T14:22:56.710840+00:00",
+    "tables": {
+      "customer_ltv": [
+        {
+          "name": "customer_id",
+          "type": "int",
+          "nullable": true
+        },
+        {
+          "name": "customer_code",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "region",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "first_order_ts",
+          "type": "timestamp_ntz",
+          "nullable": true
+        },
+        {
+          "name": "last_order_ts",
+          "type": "timestamp_ntz",
+          "nullable": true
+        },
+        {
+          "name": "lifetime_orders",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "lifetime_revenue",
+          "type": "decimal(38,2)",
+          "nullable": true
+        },
+        {
+          "name": "avg_order_value",
+          "type": "decimal(38,2)",
+          "nullable": true
+        },
+        {
+          "name": "active_days",
+          "type": "bigint",
+          "nullable": true
+        }
+      ]
+    }
+  }
+}

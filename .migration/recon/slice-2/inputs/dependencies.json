@@ -1,15 +1,1 @@
-{
-  "version": 1,
-  "routines": {},
-  "jobs": {
-    "etl_11_build_customer_ltv": {
-      "writes": [
-        "mart.customer_ltv"
-      ],
-      "reads": [
-        "core.customers",
-        "core.orders"
-      ]
-    }
-  }
-}
+{"routines": []}

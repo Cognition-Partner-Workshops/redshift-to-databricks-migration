@@ -1,0 +1,177 @@
+{
+  "unit": "slice-1",
+  "mode": "live",
+  "mapping_version": "map-2026-12-09-v2",
+  "tolerance_version": "tol-2026-12-09-v1",
+  "seed": 0,
+  "depth": "full",
+  "params": {},
+  "snapshot": null,
+  "cost": {
+    "source_statements": 7,
+    "source_rows_fetched": 2920,
+    "target_statements": 5,
+    "target_rows_fetched": 2920,
+    "elapsed_s": 25.996
+  },
+  "generated_at": "2026-12-09T14:30:02.633410+00:00",
+  "tiers": [
+    {
+      "tier": 0,
+      "name": "structural_parity",
+      "passed": true,
+      "checks_run": 0,
+      "stats": {
+        "dictionary_unavailable": [
+          "daily_revenue: daily_revenue: information_schema.table_constraints read failed (ServerOperationError)"
+        ],
+        "structural_checks": {
+          "constraints": "unsupported",
+          "triggers": "unsupported",
+          "indexes": "unsupported",
+          "sequences_identity": "unsupported",
+          "grants": "unsupported"
+        },
+        "structural_diff": {},
+        "platform_inherent": [],
+        "dictionary": {
+          "source": "live",
+          "target": "live"
+        },
+        "hole_kinds": [
+          "read"
+        ]
+      },
+      "findings": []
+    },
+    {
+      "tier": 1,
+      "name": "counts_through_mapping",
+      "passed": true,
+      "checks_run": 1,
+      "stats": {
+        "source_counts": {
+          "redshift_src.mart.daily_revenue": 2920
+        }
+      },
+      "findings": []
+    },
+    {
+      "tier": 2,
+      "name": "per_field_aggregates",
+      "passed": true,
+      "checks_run": 6,
+      "stats": {
+        "deferred_to_tier3": [
+          "daily_revenue.region"
+        ]
+      },
+      "findings": []
+    },
+    {
+      "tier": 3,
+      "name": "keyed_diffs",
+      "passed": true,
+      "checks_run": 2920,
+      "stats": {
+        "daily_revenue": {
+          "mode": "full_diff",
+          "population": 2920,
+          "null_key_rows": {
+            "source": 0,
+            "target": 0
+          },
+          "duplicate_source_key_count": 0
+        }
+      },
+      "findings": []
+    }
+  ],
+  "warnings": [],
+  "parity": "PASS",
+  "findings": [
+    {
+      "class": "evidence",
+      "code": "dictionary_unavailable",
+      "object": "structural_parity",
+      "detail": "daily_revenue: daily_revenue: information_schema.table_constraints read failed (ServerOperationError)",
+      "blocking": false
+    },
+    {
+      "class": "evidence",
+      "code": "structural_blind",
+      "object": "structural_parity",
+      "detail": "structural categories not checkable: ['constraints', 'triggers', 'sequences_identity', 'grants']",
+      "blocking": false
+    }
+  ],
+  "routine_parity": null,
+  "routine_writers": [],
+  "routine_dependencies": ".migration/recon/slice-1/inputs/dependencies.json",
+  "grading": {
+    "daily_revenue": "full"
+  },
+  "type_map": null,
+  "rerun_proof": {
+    "unit": "slice-1",
+    "sources": [
+      "databricks/slice-1/build_daily_revenue.sql"
+    ],
+    "fresh": "pass",
+    "evolved": "unsupported",
+    "passed": true,
+    "findings": [],
+    "notes": [],
+    "tables": [
+      "daily_revenue"
+    ],
+    "source_digest": "41a6e16c5d286edf22870e1f70176c403f7d188eb534c194ea85e302debb15ff",
+    "evidence": {
+      "fresh": "databricks/run_sql.py databricks/slice-1/build_daily_revenue.sql on warehouse 565cd2fd713738c4",
+      "evolved": "databricks/run_sql.py databricks/slice-1/build_daily_revenue.sql on warehouse 565cd2fd713738c4"
+    },
+    "shape": {
+      "tables": {
+        "daily_revenue": [
+          {
+            "name": "order_date",
+            "type": "date",
+            "nullable": true
+          },
+          {
+            "name": "region",
+            "type": "string",
+            "nullable": true
+          },
+          {
+            "name": "channel_group",
+            "type": "string",
+            "nullable": true
+          },
+          {
+            "name": "order_count",
+            "type": "bigint",
+            "nullable": true
+          },
+          {
+            "name": "gross_revenue",
+            "type": "decimal(38,2)",
+            "nullable": true
+          },
+          {
+            "name": "avg_order_value",
+            "type": "decimal(38,4)",
+            "nullable": true
+          }
+        ]
+      }
+    },
+    "shape_digest": "e404b4b467f9764ed418a0a9fd1978f94226298cdecaf816dbb5669914f3effa",
+    "unsupported_kind": "nothing_evolved",
+    "unsupported_reason": "evolved pre_shape equals the fresh shape: nothing evolved, so the run proves only what fresh proved"
+  },
+  "rerun_posture": "first_run_baseline",
+  "target_table_kinds": {
+    "daily_revenue": "MANAGED"
+  }
+}

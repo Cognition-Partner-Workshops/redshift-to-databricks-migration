@@ -1,7 +1,7 @@
 {
   "version": 2,
   "repo": "github.com/Cognition-Partner-Workshops/redshift-to-databricks-migration",
-  "base_branch": "mig/run-16",
+  "base_branch": "main",
   "migration_principal": "0f14e620-b563-4285-828d-f6b0ead7b7f0",
   "targets": {
     "catalog": "migration_demo",

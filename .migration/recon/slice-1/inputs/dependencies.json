@@ -1,15 +1,1 @@
-{
-  "version": 1,
-  "routines": {},
-  "jobs": {
-    "etl_10_build_daily_revenue": {
-      "writes": [
-        "mart.daily_revenue"
-      ],
-      "reads": [
-        "core.orders",
-        "core.customers"
-      ]
-    }
-  }
-}
+{"routines": []}

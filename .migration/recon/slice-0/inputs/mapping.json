@@ -1,5 +1,5 @@
 {
-  "version": "map-2026-12-09-v1",
+  "version": "map-2026-12-09-v2",
   "objects": [
     {
       "object": "customers",
@@ -65,7 +65,10 @@
           "source": "created_at",
           "target": "created_at",
           "source_type": "TIMESTAMP",
-          "target_type": "TIMESTAMP_NTZ"
+          "target_type": "TIMESTAMP_NTZ",
+          "rules": [
+            "datetime_utc_truncate_ms"
+          ]
         }
       ]
     },
@@ -101,7 +104,10 @@
           "source": "order_ts",
           "target": "order_ts",
           "source_type": "TIMESTAMP",
-          "target_type": "TIMESTAMP_NTZ"
+          "target_type": "TIMESTAMP_NTZ",
+          "rules": [
+            "datetime_utc_truncate_ms"
+          ]
         },
         {
           "source": "order_status",
@@ -128,7 +134,10 @@
           "source": "loaded_at",
           "target": "loaded_at",
           "source_type": "TIMESTAMP",
-          "target_type": "TIMESTAMP_NTZ"
+          "target_type": "TIMESTAMP_NTZ",
+          "rules": [
+            "datetime_utc_truncate_ms"
+          ]
         }
       ]
     },
