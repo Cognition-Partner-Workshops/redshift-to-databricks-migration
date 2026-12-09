@@ -1,0 +1,38 @@
+{
+  "target_kind": "databricks",
+  "read_at": "2026-12-09T14:22:15.069939+00:00",
+  "tables": {
+    "daily_revenue": [
+      {
+        "name": "order_date",
+        "type": "date",
+        "nullable": true
+      },
+      {
+        "name": "region",
+        "type": "string",
+        "nullable": true
+      },
+      {
+        "name": "channel_group",
+        "type": "string",
+        "nullable": true
+      },
+      {
+        "name": "order_count",
+        "type": "bigint",
+        "nullable": true
+      },
+      {
+        "name": "gross_revenue",
+        "type": "decimal(38,2)",
+        "nullable": true
+      },
+      {
+        "name": "avg_order_value",
+        "type": "decimal(38,4)",
+        "nullable": true
+      }
+    ]
+  }
+}

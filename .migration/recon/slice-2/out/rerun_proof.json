@@ -1,0 +1,73 @@
+{
+  "unit": "slice-2",
+  "sources": [
+    "databricks/slice-2/build_customer_ltv.sql"
+  ],
+  "fresh": "pass",
+  "evolved": "unsupported",
+  "passed": true,
+  "findings": [],
+  "notes": [],
+  "tables": [
+    "customer_ltv"
+  ],
+  "source_digest": "de87f6d2578f590d4d3ea15265958bbc0eada5c4b2f5a3222a41eedd1b977e7e",
+  "evidence": {
+    "fresh": "databricks/run_sql.py databricks/slice-2/build_customer_ltv.sql on warehouse 565cd2fd713738c4",
+    "evolved": "databricks/run_sql.py databricks/slice-2/build_customer_ltv.sql on warehouse 565cd2fd713738c4"
+  },
+  "shape": {
+    "tables": {
+      "customer_ltv": [
+        {
+          "name": "customer_id",
+          "type": "int",
+          "nullable": true
+        },
+        {
+          "name": "customer_code",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "region",
+          "type": "string",
+          "nullable": true
+        },
+        {
+          "name": "first_order_ts",
+          "type": "timestamp_ntz",
+          "nullable": true
+        },
+        {
+          "name": "last_order_ts",
+          "type": "timestamp_ntz",
+          "nullable": true
+        },
+        {
+          "name": "lifetime_orders",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "lifetime_revenue",
+          "type": "decimal(38,2)",
+          "nullable": true
+        },
+        {
+          "name": "avg_order_value",
+          "type": "decimal(38,2)",
+          "nullable": true
+        },
+        {
+          "name": "active_days",
+          "type": "bigint",
+          "nullable": true
+        }
+      ]
+    }
+  },
+  "shape_digest": "be7a3aa45df98f43ee70c1fcff79cf18b5642e7586a8c129c87c547e4a95bba1",
+  "unsupported_kind": "nothing_evolved",
+  "unsupported_reason": "evolved pre_shape equals the fresh shape: nothing evolved, so the run proves only what fresh proved"
+}

@@ -1,0 +1,198 @@
+{
+  "version": "map-2026-12-09-v2",
+  "objects": [
+    {
+      "object": "customers",
+      "root_table": "core.customers",
+      "key": {
+        "source": [
+          "customer_id"
+        ],
+        "target": [
+          "customer_id"
+        ]
+      },
+      "fields": [
+        {
+          "source": "customer_id",
+          "target": "customer_id",
+          "source_type": "INTEGER",
+          "target_type": "INT"
+        },
+        {
+          "source": "customer_code",
+          "target": "customer_code",
+          "source_type": "CHAR(12)",
+          "target_type": "STRING",
+          "rules": [
+            "rstrip_spaces"
+          ]
+        },
+        {
+          "source": "full_name",
+          "target": "full_name",
+          "source_type": "VARCHAR(120)",
+          "target_type": "STRING"
+        },
+        {
+          "source": "email",
+          "target": "email",
+          "source_type": "VARCHAR(160)",
+          "target_type": "STRING"
+        },
+        {
+          "source": "region",
+          "target": "region",
+          "source_type": "CHAR(4)",
+          "target_type": "STRING",
+          "rules": [
+            "rstrip_spaces"
+          ]
+        },
+        {
+          "source": "signup_date",
+          "target": "signup_date",
+          "source_type": "DATE",
+          "target_type": "DATE"
+        },
+        {
+          "source": "is_active",
+          "target": "is_active",
+          "source_type": "BOOLEAN",
+          "target_type": "BOOLEAN"
+        },
+        {
+          "source": "created_at",
+          "target": "created_at",
+          "source_type": "TIMESTAMP",
+          "target_type": "TIMESTAMP_NTZ",
+          "rules": [
+            "datetime_utc_truncate_ms"
+          ]
+        }
+      ]
+    },
+    {
+      "object": "orders",
+      "root_table": "core.orders",
+      "key": {
+        "source": [
+          "order_id"
+        ],
+        "target": [
+          "order_id"
+        ]
+      },
+      "watermark": {
+        "source": "loaded_at",
+        "target": "loaded_at"
+      },
+      "fields": [
+        {
+          "source": "order_id",
+          "target": "order_id",
+          "source_type": "BIGINT",
+          "target_type": "BIGINT"
+        },
+        {
+          "source": "customer_id",
+          "target": "customer_id",
+          "source_type": "INTEGER",
+          "target_type": "INT"
+        },
+        {
+          "source": "order_ts",
+          "target": "order_ts",
+          "source_type": "TIMESTAMP",
+          "target_type": "TIMESTAMP_NTZ",
+          "rules": [
+            "datetime_utc_truncate_ms"
+          ]
+        },
+        {
+          "source": "order_status",
+          "target": "order_status",
+          "source_type": "CHAR(10)",
+          "target_type": "STRING",
+          "rules": [
+            "rstrip_spaces"
+          ]
+        },
+        {
+          "source": "order_total",
+          "target": "order_total",
+          "source_type": "DECIMAL(12,2)",
+          "target_type": "DECIMAL(12,2)"
+        },
+        {
+          "source": "sales_channel",
+          "target": "sales_channel",
+          "source_type": "VARCHAR(20)",
+          "target_type": "STRING"
+        },
+        {
+          "source": "loaded_at",
+          "target": "loaded_at",
+          "source_type": "TIMESTAMP",
+          "target_type": "TIMESTAMP_NTZ",
+          "rules": [
+            "datetime_utc_truncate_ms"
+          ]
+        }
+      ]
+    },
+    {
+      "object": "order_items",
+      "root_table": "core.order_items",
+      "key": {
+        "source": [
+          "order_item_id"
+        ],
+        "target": [
+          "order_item_id"
+        ]
+      },
+      "fields": [
+        {
+          "source": "order_item_id",
+          "target": "order_item_id",
+          "source_type": "BIGINT",
+          "target_type": "BIGINT"
+        },
+        {
+          "source": "order_id",
+          "target": "order_id",
+          "source_type": "BIGINT",
+          "target_type": "BIGINT"
+        },
+        {
+          "source": "sku",
+          "target": "sku",
+          "source_type": "CHAR(16)",
+          "target_type": "STRING",
+          "rules": [
+            "rstrip_spaces"
+          ]
+        },
+        {
+          "source": "quantity",
+          "target": "quantity",
+          "source_type": "SMALLINT",
+          "target_type": "SMALLINT"
+        },
+        {
+          "source": "unit_price",
+          "target": "unit_price",
+          "source_type": "DECIMAL(10,2)",
+          "target_type": "DECIMAL(10,2)"
+        },
+        {
+          "source": "discount_pct",
+          "target": "discount_pct",
+          "source_type": "DECIMAL(5,4)",
+          "target_type": "DECIMAL(5,4)"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "rules": [
+    {
+      "rule": "rstrip_spaces",
+      "applies_to": "CHAR->STRING",
+      "params": {}
+    },
+    {
+      "rule": "datetime_utc_truncate_ms",
+      "applies_to": "TIMESTAMP->TIMESTAMP_NTZ (the federated catalog returns Redshift TIMESTAMP as UTC TIMESTAMP)",
+      "params": {}
+    },
+    {
+      "rule": "null_missing_equiv",
+      "applies_to": "*",
+      "params": {}
+    }
+  ]
+}

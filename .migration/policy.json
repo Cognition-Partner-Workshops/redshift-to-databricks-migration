@@ -1,0 +1,41 @@
+{
+  "version": 2,
+  "repo": "github.com/Cognition-Partner-Workshops/redshift-to-databricks-migration",
+  "base_branch": "main",
+  "migration_principal": "0f14e620-b563-4285-828d-f6b0ead7b7f0",
+  "targets": {
+    "catalog": "migration_demo",
+    "schema_prefix": "mig_run16_",
+    "warehouse_http_path": "/sql/1.0/warehouses/565cd2fd713738c4"
+  },
+  "forbidden_catalogs": [],
+  "forbidden_targets": [
+    "prod",
+    "production"
+  ],
+  "bundle_targets": [
+    "migration"
+  ],
+  "legacy_sources": [
+    "REDSHIFT_RO_DSN",
+    "REDSHIFT_DEMO_ADMIN_PASSWORD",
+    "demo-wg.599083837640.us-east-1.redshift-serverless.amazonaws.com"
+  ],
+  "width": 2,
+  "breaker": 3,
+  "source": {
+    "family": "postgres",
+    "secret": "REDSHIFT_RO_DSN",
+    "access": "redshift_src",
+    "kind": "federation"
+  },
+  "tolerances": {
+    "version": "tol-2026-12-09-v1",
+    "exact": true,
+    "per_type": {},
+    "source_lag_s": 900,
+    "full_diff_row_threshold": 1000000,
+    "green_cycles": 3,
+    "blocking_findings": []
+  }
+}

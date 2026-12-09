@@ -1,0 +1,117 @@
+{
+  "target_kind": "databricks",
+  "read_at": "2026-12-09T14:16:19.362211+00:00",
+  "tables": {
+    "customers": [
+      {
+        "name": "customer_id",
+        "type": "int",
+        "nullable": false
+      },
+      {
+        "name": "customer_code",
+        "type": "string",
+        "nullable": false
+      },
+      {
+        "name": "full_name",
+        "type": "string",
+        "nullable": false
+      },
+      {
+        "name": "email",
+        "type": "string",
+        "nullable": true
+      },
+      {
+        "name": "region",
+        "type": "string",
+        "nullable": false
+      },
+      {
+        "name": "signup_date",
+        "type": "date",
+        "nullable": false
+      },
+      {
+        "name": "is_active",
+        "type": "boolean",
+        "nullable": true
+      },
+      {
+        "name": "created_at",
+        "type": "timestamp_ntz",
+        "nullable": true
+      }
+    ],
+    "orders": [
+      {
+        "name": "order_id",
+        "type": "bigint",
+        "nullable": false
+      },
+      {
+        "name": "customer_id",
+        "type": "int",
+        "nullable": false
+      },
+      {
+        "name": "order_ts",
+        "type": "timestamp_ntz",
+        "nullable": false
+      },
+      {
+        "name": "order_status",
+        "type": "string",
+        "nullable": false
+      },
+      {
+        "name": "order_total",
+        "type": "decimal(12,2)",
+        "nullable": false
+      },
+      {
+        "name": "sales_channel",
+        "type": "string",
+        "nullable": true
+      },
+      {
+        "name": "loaded_at",
+        "type": "timestamp_ntz",
+        "nullable": true
+      }
+    ],
+    "order_items": [
+      {
+        "name": "order_item_id",
+        "type": "bigint",
+        "nullable": false
+      },
+      {
+        "name": "order_id",
+        "type": "bigint",
+        "nullable": false
+      },
+      {
+        "name": "sku",
+        "type": "string",
+        "nullable": false
+      },
+      {
+        "name": "quantity",
+        "type": "smallint",
+        "nullable": false
+      },
+      {
+        "name": "unit_price",
+        "type": "decimal(10,2)",
+        "nullable": false
+      },
+      {
+        "name": "discount_pct",
+        "type": "decimal(5,4)",
+        "nullable": true
+      }
+    ]
+  }
+}

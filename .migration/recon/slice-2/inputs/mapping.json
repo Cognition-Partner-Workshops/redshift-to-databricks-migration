@@ -1,0 +1,85 @@
+{
+  "version": "map-2026-12-09-v2",
+  "objects": [
+    {
+      "object": "customer_ltv",
+      "root_table": "mart.customer_ltv",
+      "key": {
+        "source": [
+          "customer_id"
+        ],
+        "target": [
+          "customer_id"
+        ]
+      },
+      "fields": [
+        {
+          "source": "customer_id",
+          "target": "customer_id",
+          "source_type": "INTEGER",
+          "target_type": "INT"
+        },
+        {
+          "source": "customer_code",
+          "target": "customer_code",
+          "source_type": "CHAR(12)",
+          "target_type": "STRING",
+          "rules": [
+            "rstrip_spaces"
+          ]
+        },
+        {
+          "source": "region",
+          "target": "region",
+          "source_type": "CHAR(4)",
+          "target_type": "STRING",
+          "rules": [
+            "rstrip_spaces"
+          ]
+        },
+        {
+          "source": "first_order_ts",
+          "target": "first_order_ts",
+          "source_type": "TIMESTAMP",
+          "target_type": "TIMESTAMP_NTZ",
+          "rules": [
+            "datetime_utc_truncate_ms"
+          ]
+        },
+        {
+          "source": "last_order_ts",
+          "target": "last_order_ts",
+          "source_type": "TIMESTAMP",
+          "target_type": "TIMESTAMP_NTZ",
+          "rules": [
+            "datetime_utc_truncate_ms"
+          ]
+        },
+        {
+          "source": "lifetime_orders",
+          "target": "lifetime_orders",
+          "source_type": "BIGINT",
+          "target_type": "BIGINT"
+        },
+        {
+          "source": "lifetime_revenue",
+          "target": "lifetime_revenue",
+          "source_type": "DECIMAL(38,2)",
+          "target_type": "DECIMAL(38,2)"
+        },
+        {
+          "source": "avg_order_value",
+          "target": "avg_order_value",
+          "source_type": "DECIMAL(38,2)",
+          "target_type": "DECIMAL(38,2)"
+        },
+        {
+          "source": "active_days",
+          "target": "active_days",
+          "source_type": "BIGINT",
+          "target_type": "BIGINT"
+        }
+      ]
+    }
+  ]
+}

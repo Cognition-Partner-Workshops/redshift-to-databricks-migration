@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "source": "Redshift Serverless demo-wg/demo catalog (information_schema, pg_proc) read as IAM:devin-redshift-demo on 2026-12-09, cross-checked against sql/",
+  "objects": [
+    {
+      "name": "core.customers",
+      "kind": "table",
+      "rows": 2000,
+      "deployed": true,
+      "code": "sql/ddl/02_core_tables.sql"
+    },
+    {
+      "name": "core.orders",
+      "kind": "table",
+      "rows": 61167,
+      "deployed": true,
+      "code": "sql/ddl/02_core_tables.sql"
+    },
+    {
+      "name": "core.order_items",
+      "kind": "table",
+      "rows": 151803,
+      "deployed": true,
+      "code": "sql/ddl/02_core_tables.sql"
+    },
+    {
+      "name": "mart.daily_revenue",
+      "kind": "table",
+      "rows": 2920,
+      "deployed": true,
+      "code": "sql/etl/10_build_daily_revenue.sql"
+    },
+    {
+      "name": "mart.customer_ltv",
+      "kind": "table",
+      "rows": 2000,
+      "deployed": true,
+      "code": "sql/etl/11_build_customer_ltv.sql"
+    },
+    {
+      "name": "mart.daily_revenue_stage",
+      "kind": "table",
+      "deployed": false,
+      "code": "sql/etl/12_sp_refresh_marts.sql (DROP IF EXISTS only)"
+    },
+    {
+      "name": "mart.sp_refresh_marts",
+      "kind": "procedure",
+      "deployed": false,
+      "code": "sql/etl/12_sp_refresh_marts.sql"
+    },
+    {
+      "name": "etl_10_build_daily_revenue",
+      "kind": "job",
+      "code": "sql/etl/10_build_daily_revenue.sql"
+    },
+    {
+      "name": "etl_11_build_customer_ltv",
+      "kind": "job",
+      "code": "sql/etl/11_build_customer_ltv.sql"
+    }
+  ],
+  "consumers": [
+    {
+      "name": "exec-dashboard",
+      "route_group": "exec-dashboard",
+      "reads": [
+        "mart.customer_ltv",
+        "mart.daily_revenue"
+      ],
+      "queries": [
+        "sql/reports/20_region_topline.sql",
+        "sql/reports/21_channel_trend.sql"
+      ]
+    }
+  ]
+}

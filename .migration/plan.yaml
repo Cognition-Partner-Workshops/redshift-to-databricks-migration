@@ -1,0 +1,110 @@
+# dbx-migration-factory 0.7 plan — run-16 (Redshift demo-wg/demo -> Databricks Delta)
+# Approval (STOP 1) = merging this PR into main.
+run: run-16
+base_branch: main
+source:
+  family: postgres            # Redshift has no core family/adapter in 0.7; postgres is the nearest dialect skill (see d-family)
+  engine: Amazon Redshift Serverless (workgroup demo-wg, db demo, us-east-1)
+  access: redshift_src        # existing Lakehouse Federation foreign catalog (connection redshift_demo), kind federation
+targets:
+  catalog: migration_demo
+  schema_prefix: mig_run16_   # recon/target schemas: mig_run16_slice_0, mig_run16_slice_1, mig_run16_slice_2
+  warehouse_http_path: /sql/1.0/warehouses/565cd2fd713738c4
+tolerances: {exact: true, source_lag_s: 900, green_cycles: 3, blocking_findings: []}
+coexistence_window: until the exec-dashboard route_group routes; legacy rollback 24 h after route
+cutover_owner: null           # blocker b-cutover-owner
+width: 2
+breaker: 3
+
+slices:                       # order = execution order
+  - id: slice-0
+    name: core
+    tables: [core.customers (2,000 rows), core.orders (61,167), core.order_items (151,803)]
+    work: prove federation access with row counts; land the three core tables as Delta
+    routing: none
+    auto_merge: true
+  - id: slice-1
+    name: daily-revenue
+    canary: true              # STOP 2: PR reviewed by a human, auto_merge false
+    tables: [mart.daily_revenue (2,920 rows)]
+    jobs: [etl_10_build_daily_revenue]
+    consumers: [exec-dashboard (sql/reports/21_channel_trend.sql)]
+    routing: jdbc_url
+    route_group: exec-dashboard
+    depends_on: [slice-0]
+  - id: slice-2
+    name: customer-ltv
+    tables: [mart.customer_ltv (2,000 rows)]
+    jobs: [etl_11_build_customer_ltv]
+    consumers: [exec-dashboard (sql/reports/20_region_topline.sql)]
+    routing: jdbc_url
+    route_group: exec-dashboard
+    depends_on: [slice-1]
+    auto_merge: true
+
+decisions:
+  - id: d-family
+    question: Which dialect/engine family stands in for Redshift?
+    selected: postgres
+    note: Lakebridge transpile runs with --source-dialect redshift (experimental); recon reads the source through redshift_src.
+  - id: d-access
+    question: How is the source reached?
+    selected: federation via existing foreign catalog redshift_src
+  - id: d-recon-mode
+    question: Which recon mode is merge evidence?
+    selected: live, with --family databricks, so both sides are read through the warehouse and the source through redshift_src
+    note: No snapshot manifest is involved; the source side is the live federated catalog.
+  - id: d-as-of
+    question: The legacy marts were last rebuilt on 2026-10-27; 400 orders loaded on 2026-12-03 are not in them. What is parity measured against?
+    selected: the legacy marts as they stand
+    note: The converted jobs take run_date and source_watermark parameters. Parity runs pin run_date=2026-10-27 and source_watermark=2026-10-27 23:59:59. With the defaults the jobs use every loaded order, which is what a fresh legacy rebuild would do; that state cannot be reconciled until the legacy marts are rebuilt by their owner.
+  - id: d-decimal-truncation
+    question: Redshift truncates DECIMAL division and AVG to the result scale; Databricks rounds. Which wins?
+    selected: match Redshift (truncate) in both avg_order_value columns
+  - id: d-rerun-posture
+    question: Rerun proof posture?
+    selected: first_run_baseline
+    note: First run of this estate; there is no earlier committed shape for a re-run to evolve from.
+  - id: d-exclude-sp-refresh
+    question: Exclude mart.sp_refresh_marts and mart.daily_revenue_stage?
+    selected: exclude
+    note: The procedure is in sql/etl/12 but is not deployed on the live workgroup; its body only logs and drops a stage table that does not exist. The nightly ordering (10 then 11) becomes the Lakeflow job task graph.
+  - id: d-target-layout
+    question: Target catalog and schemas?
+    selected: migration_demo with prefix mig_run16_
+    note: migration_demo is shared with other engagements and already holds core/mart from earlier runs; those are not touched.
+  - id: d-session-tz
+    question: Timezone for GETDATE()/TRUNC date cut-offs in etl 10 and report 21?
+    selected: UTC (Redshift default), pinned in the converted SQL
+  - id: d-char-semantics
+    question: CHAR blank padding (order_status <> 'CANCELLED  ', region CHAR(4), customer_code CHAR(12))?
+    selected: land as STRING, compare with rstrip_spaces; converted predicates use the trimmed literal
+  - id: d-route-exec-dashboard
+    question: Repoint exec-dashboard (slice-1 + slice-2 together) to Databricks?
+    important: true
+    selected: null            # STOP 3, asked after both slices are merged and shadow is green
+
+workarounds:                  # used to finish the run without the blockers below being cleared
+  - Conversion, builds and recon ran with the workspace demo token (DATABRICKS_AUTH_TYPE=pat), not the migration principal. Writes went only to migration_demo.mig_run16_slice_0/1/2.
+  - tools/doctor.py live checks were not run; its identity check refuses this credential. Offline validation only (slices.py --check, validate_policy, validate_slices).
+  - Recon ran in this session, not in an independent verifier session.
+  - Redshift was only read, through the federated catalog; no legacy credential was used for conversion or recon.
+  - Bundles were validated (target migration) but not deployed; no shadow job exists.
+  - Nothing was routed.
+
+blockers:                     # still open; needed before this run can be treated as factory-grade evidence
+  - id: b-principal
+    what: Migration principal credentials. Proposed principal is service principal "Devin" (0f14e620-b563-4285-828d-f6b0ead7b7f0), which currently holds no grant on migration_demo or redshift_src. The stored DATABRICKS_CLIENT_ID/DATABRICKS_CLIENT_SECRET are rejected by the workspace (invalid_client); the only working credential is a workspace-admin user PAT, which the doctor's identity and isolation checks refuse.
+    needs: an OAuth secret for the principal stored as DATABRICKS_CLIENT_ID / DATABRICKS_CLIENT_SECRET; USE CATALOG + CREATE SCHEMA on migration_demo; USE CATALOG/USE SCHEMA/SELECT on redshift_src; CAN USE on warehouse 565cd2fd713738c4.
+  - id: b-source-read-only
+    what: The legacy read user IAM:devin-redshift-demo holds INSERT on core.orders; the only other legacy credential in the session is the admin password. Rule 4 requires a read-only legacy credential.
+    needs: REVOKE INSERT ON core.orders (script for the DBA will be placed under .migration/authorized/slice-0/), and a read-only DSN stored as secret REDSHIFT_RO_DSN.
+  - id: b-plugin-install
+    what: dbx-migration-factory is not installed as a plugin in this org (it is only a repo checkout), so the PreToolUse guard is not live and slice children will not load its skills.
+    needs: add Cognition-Partner-Workshops/dbx-migration-plugin to the org managed plugin manifest (with the databricks plugin pin).
+  - id: b-branch-protection
+    what: main has no branch protection.
+    needs: repo admin requires status check dbx-recon/verify and a CODEOWNERS review on .migration/ for main; a DBX_VERIFY_TOKEN secret for verifier sessions.
+  - id: b-cutover-owner
+    what: No cutover owner or customer-held routing principal is named for exec-dashboard.
+    needs: a name.

@@ -1,0 +1,28 @@
+# Workspace host comes from DATABRICKS_HOST. The schedule is created paused.
+bundle:
+  name: mig_run16_slice_0
+
+targets:
+  migration:
+    mode: production
+    workspace:
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+
+variables:
+  warehouseId:
+    default: 565cd2fd713738c4
+
+resources:
+  jobs:
+    land_core:
+      name: mig_run16_slice_0_land_core
+      schedule:
+        quartz_cron_expression: "0 0 1 * * ?"
+        timezone_id: UTC
+        pause_status: PAUSED
+      tasks:
+        - task_key: land_core
+          sql_task:
+            warehouse_id: ${var.warehouseId}
+            file:
+              path: ./land_core.sql

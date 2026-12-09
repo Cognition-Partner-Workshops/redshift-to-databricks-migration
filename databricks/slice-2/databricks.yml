@@ -1,0 +1,31 @@
+# Workspace host comes from DATABRICKS_HOST. The schedule is created paused.
+bundle:
+  name: mig_run16_slice_2
+
+targets:
+  migration:
+    mode: production
+    workspace:
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+
+variables:
+  warehouseId:
+    default: 565cd2fd713738c4
+
+resources:
+  jobs:
+    build_customer_ltv:
+      name: mig_run16_slice_2_build_customer_ltv
+      schedule:
+        quartz_cron_expression: "0 30 2 * * ?"
+        timezone_id: UTC
+        pause_status: PAUSED
+      parameters:
+        - name: source_watermark
+          default: ""
+      tasks:
+        - task_key: build_customer_ltv
+          sql_task:
+            warehouse_id: ${var.warehouseId}
+            file:
+              path: ./build_customer_ltv.sql

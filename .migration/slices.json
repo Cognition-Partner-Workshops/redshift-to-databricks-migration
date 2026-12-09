@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "slices": [
+    {
+      "id": "slice-0",
+      "name": "core",
+      "track": "delta",
+      "tables": [
+        "core.customers",
+        "core.orders",
+        "core.order_items"
+      ],
+      "routines": [],
+      "jobs": [],
+      "consumers": [],
+      "depends_on": [],
+      "routing": "none",
+      "auto_merge": true
+    },
+    {
+      "id": "slice-1",
+      "name": "daily-revenue",
+      "track": "delta",
+      "tables": [
+        "mart.daily_revenue"
+      ],
+      "routines": [],
+      "jobs": [
+        "etl_10_build_daily_revenue"
+      ],
+      "consumers": [
+        "exec-dashboard"
+      ],
+      "depends_on": [
+        "slice-0"
+      ],
+      "routing": "jdbc_url",
+      "route_group": "exec-dashboard",
+      "canary": true,
+      "auto_merge": false,
+      "verify_depth": "full",
+      "rollback_window_h": 24,
+      "green_cycles": 3,
+      "excluded": [
+        {
+          "object": "mart.sp_refresh_marts",
+          "decision": "d-exclude-sp-refresh"
+        },
+        {
+          "object": "mart.daily_revenue_stage",
+          "decision": "d-exclude-sp-refresh"
+        }
+      ]
+    },
+    {
+      "id": "slice-2",
+      "name": "customer-ltv",
+      "track": "delta",
+      "tables": [
+        "mart.customer_ltv"
+      ],
+      "routines": [],
+      "jobs": [
+        "etl_11_build_customer_ltv"
+      ],
+      "consumers": [
+        "exec-dashboard"
+      ],
+      "depends_on": [
+        "slice-1"
+      ],
+      "routing": "jdbc_url",
+      "route_group": "exec-dashboard",
+      "auto_merge": true,
+      "rollback_window_h": 24,
+      "green_cycles": 3
+    }
+  ]
+}
