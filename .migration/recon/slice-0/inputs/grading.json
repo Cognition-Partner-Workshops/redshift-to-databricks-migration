@@ -1,0 +1,5 @@
+{
+  "customers": "full",
+  "orders": "full",
+  "order_items": "full"
+}

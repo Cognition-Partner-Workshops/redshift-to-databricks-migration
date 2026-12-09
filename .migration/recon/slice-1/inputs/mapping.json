@@ -1,0 +1,62 @@
+{
+  "version": "map-2026-12-09-v1",
+  "objects": [
+    {
+      "object": "daily_revenue",
+      "root_table": "mart.daily_revenue",
+      "key": {
+        "source": [
+          "order_date",
+          "region",
+          "channel_group"
+        ],
+        "target": [
+          "order_date",
+          "region",
+          "channel_group"
+        ]
+      },
+      "fields": [
+        {
+          "source": "order_date",
+          "target": "order_date",
+          "source_type": "DATE",
+          "target_type": "DATE"
+        },
+        {
+          "source": "region",
+          "target": "region",
+          "source_type": "CHAR(4)",
+          "target_type": "STRING",
+          "rules": [
+            "rstrip_spaces"
+          ]
+        },
+        {
+          "source": "channel_group",
+          "target": "channel_group",
+          "source_type": "VARCHAR(6)",
+          "target_type": "STRING"
+        },
+        {
+          "source": "order_count",
+          "target": "order_count",
+          "source_type": "BIGINT",
+          "target_type": "BIGINT"
+        },
+        {
+          "source": "gross_revenue",
+          "target": "gross_revenue",
+          "source_type": "DECIMAL(38,2)",
+          "target_type": "DECIMAL(38,2)"
+        },
+        {
+          "source": "avg_order_value",
+          "target": "avg_order_value",
+          "source_type": "DECIMAL(38,4)",
+          "target_type": "DECIMAL(38,4)"
+        }
+      ]
+    }
+  ]
+}

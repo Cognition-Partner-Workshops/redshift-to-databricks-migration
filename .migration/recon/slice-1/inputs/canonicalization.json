@@ -1,0 +1,14 @@
+{
+  "rules": [
+    {
+      "rule": "rstrip_spaces",
+      "applies_to": "CHAR->STRING",
+      "params": {}
+    },
+    {
+      "rule": "null_missing_equiv",
+      "applies_to": "*",
+      "params": {}
+    }
+  ]
+}

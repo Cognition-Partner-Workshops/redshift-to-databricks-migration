@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "routines": {},
+  "jobs": {
+    "etl_10_build_daily_revenue": {
+      "writes": [
+        "mart.daily_revenue"
+      ],
+      "reads": [
+        "core.orders",
+        "core.customers"
+      ]
+    },
+    "etl_11_build_customer_ltv": {
+      "writes": [
+        "mart.customer_ltv"
+      ],
+      "reads": [
+        "core.customers",
+        "core.orders"
+      ]
+    }
+  }
+}
